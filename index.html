@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人主页</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+  :root {
+    --bg: #0a0e14;
+    --bg-card: #12171f;
+    --border: #1e2a36;
+    --accent: #00e5ff;
+    --accent2: #00ff88;
+    --text: #c8d6e5;
+    --text-dim: #6b7d95;
+    --text-bright: #e8edf5;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans SC', 'JetBrains Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ══════════════════════════════════════
+     背景效果
+     ══════════════════════════════════════ */
+
+  /* 动态网格 - 随滚动偏移 */
+  .bg-grid {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 0.1s linear;
+  }
+
+  /* 光晕 */
+  .bg-glow {
+    position: fixed;
+    top: -30%; left: -20%;
+    width: 900px; height: 900px;
+    background: radial-gradient(circle, rgba(0,229,255,0.05) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* 扫描线 */
+  .scanlines {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ══════════════════════════════════════
+     导航
+     ══════════════════════════════════════ */
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 32px 0;
+    animation: slideDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -1px;
+    position: relative;
+  }
+  .logo span { color: var(--accent2); }
+  .logo::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 0; width: 100%; height: 1px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .logo:hover::after { transform: scaleX(1); }
+
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0; width: 0; height: 1px;
+    background: var(--accent);
+    transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* ══════════════════════════════════════
+     Hero
+     ══════════════════════════════════════ */
+  .hero {
+    padding: 100px 0 80px;
+    text-align: center;
+  }
+  .hero-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 32px;
+    font-size: 2.4rem;
+    color: var(--bg);
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    box-shadow: 0 0 60px rgba(0,229,255,0.15);
+    animation: avatarFloat 4s ease-in-out infinite;
+    transition: box-shadow 0.6s;
+  }
+  .hero-avatar:hover {
+    box-shadow: 0 0 90px rgba(0,229,255,0.35), 0 0 160px rgba(0,255,136,0.1);
+  }
+  @keyframes avatarFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .hero h1 {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--text-bright);
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+  .hero .subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem;
+    color: var(--accent);
+    margin-bottom: 12px;
+    position: relative;
+    display: inline-block;
+  }
+  /* glitch 效果 */
+  .hero .subtitle::before,
+  .hero .subtitle::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    opacity: 0;
+  }
+  .hero .subtitle::before {
+    color: #ff0055;
+    animation: glitch1 3s infinite;
+  }
+  .hero .subtitle::after {
+    color: var(--accent);
+    animation: glitch2 3s infinite;
+  }
+  @keyframes glitch1 {
+    0%, 92%, 100% { opacity: 0; transform: none; }
+    93% { opacity: 0.6; transform: translate(-2px, 1px); }
+    94% { opacity: 0; transform: none; }
+  }
+  @keyframes glitch2 {
+    0%, 92%, 100% { opacity: 0; transform: none; }
+    93.5% { opacity: 0.6; transform: translate(2px, -1px); }
+    94.5% { opacity: 0; transform: none; }
+  }
+  .hero .tagline {
+    color: var(--text-dim);
+    font-size: 1.05rem;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .typing-cursor {
+    display: inline-block;
+    width: 2px; height: 1.1em;
+    background: var(--accent);
+    margin-left: 2px;
+    animation: blink 0.8s infinite;
+    vertical-align: text-bottom;
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  /* ══════════════════════════════════════
+     通用区块
+     ══════════════════════════════════════ */
+  .section { padding: 60px 0; }
+  .section-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--accent);
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title::before {
+    content: '';
+    display: inline-block;
+    width: 0;
+    height: 1px;
+    background: var(--accent);
+    transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .section-title.revealed::before { width: 24px; }
+  .section-title span { color: var(--accent2); }
+
+  /* ══════════════════════════════════════
+     卡片基础
+     ══════════════════════════════════════ */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    transition: border-color 0.4s, box-shadow 0.4s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .card:hover {
+    border-color: rgba(0,229,255,0.3);
+    box-shadow: 0 4px 30px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,229,255,0.05) inset;
+    transform: translateY(-2px);
+  }
+
+  /* ══════════════════════════════════════
+     自我介绍
+     ══════════════════════════════════════ */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .about-text p {
+    color: var(--text-dim);
+    margin-bottom: 16px;
+    font-size: 0.95rem;
+  }
+  .about-text p strong { color: var(--text-bright); font-weight: 500; }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .skill-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+  .skill-tag:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 16px rgba(0,229,255,0.12);
+    transform: translateY(-1px);
+  }
+
+  /* 统计数字 */
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .stat-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+    transition: border-color 0.4s, box-shadow 0.4s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-item::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(ellipse at center, rgba(0,229,255,0.03) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .stat-item:hover::before { opacity: 1; }
+  .stat-item:hover {
+    border-color: rgba(0,229,255,0.3);
+    box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+    transform: translateY(-3px);
+  }
+  .stat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2.2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    position: relative;
+    z-index: 1;
+  }
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-top: 6px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ══════════════════════════════════════
+     时间线
+     ══════════════════════════════════════ */
+  .timeline {
+    position: relative;
+    padding-left: 24px;
+    border-left: 1px solid var(--border);
+  }
+  .timeline-item {
+    margin-bottom: 28px;
+    position: relative;
+  }
+  .timeline-item:last-child { margin-bottom: 0; }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -29.5px; top: 6px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.4s, box-shadow 0.4s;
+  }
+  .timeline-item:hover::before {
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(0,229,255,0.5);
+  }
+  .timeline-year {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+    transition: color 0.3s;
+  }
+  .timeline-item:hover .timeline-year { color: var(--accent); }
+  .timeline-title {
+    font-weight: 600;
+    color: var(--text-bright);
+    font-size: 0.95rem;
+  }
+  .timeline-desc {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    margin-top: 4px;
+  }
+
+  /* ══════════════════════════════════════
+     联系方式
+     ══════════════════════════════════════ */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .contact-info { display: flex; flex-direction: column; gap: 20px; }
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    text-decoration: none;
+    color: inherit;
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-item::after {
+    content: '';
+    position: absolute;
+    left: -100%; top: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0,229,255,0.03), transparent);
+    transition: left 0.6s;
+  }
+  .contact-item:hover::after { left: 100%; }
+  .contact-item:hover {
+    border-color: rgba(0,229,255,0.3);
+    transform: translateX(4px);
+    box-shadow: 0 0 30px rgba(0,0,0,0.2);
+  }
+  .contact-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: rgba(0,229,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+  .contact-item:hover .contact-icon {
+    background: rgba(0,229,255,0.12);
+    box-shadow: 0 0 20px rgba(0,229,255,0.08);
+  }
+  .contact-label { font-size: 0.78rem; color: var(--text-dim); }
+  .contact-value { font-size: 0.9rem; color: var(--text-bright); font-weight: 500; }
+
+  .qr-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    text-align: center;
+    transition: border-color 0.4s, box-shadow 0.4s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .qr-card:hover {
+    border-color: rgba(0,229,255,0.3);
+    box-shadow: 0 0 40px rgba(0,229,255,0.06);
+    transform: translateY(-3px);
+  }
+  .qr-card img {
+    width: 160px; height: 160px;
+    border-radius: 8px;
+    background: #fff;
+    padding: 8px;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s;
+  }
+  .qr-card:hover img {
+    transform: scale(1.05);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+  .qr-card .qr-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--text-bright);
+    margin-top: 14px;
+  }
+  .qr-card .qr-hint {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* ══════════════════════════════════════
+     底部
+     ══════════════════════════════════════ */
+  footer {
+    text-align: center;
+    padding: 40px 0;
+    border-top: 1px solid var(--border);
+    margin-top: 60px;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+  footer .accent {
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ══════════════════════════════════════
+     滚动揭示动画 (Intersection Observer)
+     ══════════════════════════════════════ */
+
+  /* 初始隐藏状态 */
+  .reveal {
+    opacity: 0;
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.revealed {
+    opacity: 1;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  /* 从下方浮入 */
+  .reveal-up {
+    transform: translateY(60px);
+    filter: blur(6px);
+  }
+
+  /* 从左侧滑入 */
+  .reveal-left {
+    transform: translateX(-50px);
+  }
+
+  /* 从右侧滑入 */
+  .reveal-right {
+    transform: translateX(50px);
+  }
+
+  /* 缩放 + 模糊 淡入 */
+  .reveal-scale {
+    transform: scale(0.92);
+    filter: blur(4px);
+  }
+
+  /* 卡片错开延迟 */
+  .stagger-1 { transition-delay: 0s; }
+  .stagger-2 { transition-delay: 0.1s; }
+  .stagger-3 { transition-delay: 0.2s; }
+  .stagger-4 { transition-delay: 0.3s; }
+  .stagger-5 { transition-delay: 0.4s; }
+  .stagger-6 { transition-delay: 0.5s; }
+  .stagger-7 { transition-delay: 0.6s; }
+  .stagger-8 { transition-delay: 0.7s; }
+
+  /* ══════════════════════════════════════
+     粒子效果 (纯 CSS)
+     ══════════════════════════════════════ */
+  .particles {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .particle {
+    position: absolute;
+    width: 2px; height: 2px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: particleDrift linear infinite;
+    opacity: 0;
+  }
+  @keyframes particleDrift {
+    0%   { opacity: 0; transform: translateY(100vh) scale(0); }
+    10%  { opacity: 0.8; }
+    90%  { opacity: 0.2; }
+    100% { opacity: 0; transform: translateY(-10vh) scale(1.5); }
+  }
+
+  /* ══════════════════════════════════════
+     动画关键帧
+     ══════════════════════════════════════ */
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-30px); filter: blur(4px); }
+    to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+  }
+
+  /* ══════════════════════════════════════
+     响应式
+     ══════════════════════════════════════ */
+  @media (max-width: 640px) {
+    .hero { padding: 60px 0 50px; }
+    .hero h1 { font-size: 2rem; }
+    .about-grid,
+    .contact-grid,
+    .stats { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 背景层 -->
+<div class="bg-grid" id="bgGrid"></div>
+<div class="bg-glow"></div>
+<div class="scanlines"></div>
+<div class="particles" id="particles"></div>
+
+<div class="container">
+
+  <!-- 导航 -->
+  <nav>
+    <div class="logo">&lt;<span>Dev</span>/&gt;</div>
+    <ul class="nav-links">
+      <li><a href="#about">关于我</a></li>
+      <li><a href="#experience">经历</a></li>
+      <li><a href="#contact">联系方式</a></li>
+    </ul>
+  </nav>
+
+  <!-- 头部 -->
+  <header class="hero">
+    <div class="hero-avatar">杜</div>
+    <h1>杜徵<span class="typing-cursor"></span></h1>
+    <div class="subtitle" data-text="Senior Frontend Engineer">Senior Frontend Engineer</div>
+    <p class="tagline">
+      专注于构建高性能、优雅的用户界面。七年深耕前端领域，追求像素级的完美与极致用户体验。
+    </p>
+  </header>
+
+  <!-- 自我介绍 -->
+  <section class="section" id="about">
+    <h2 class="section-title reveal reveal-left"><span>01.</span> 自我介绍</h2>
+    <div class="about-grid">
+      <div class="about-text card reveal reveal-up stagger-1">
+        <p>你好，我是杜徵，一名居住在上海的<strong>前端工程师</strong>。</p>
+        <p>目前就职于某科技公司，担任前端架构师。日常工作涵盖 <strong>React / Vue 技术栈</strong>、前端工程化体系建设、<strong>性能优化</strong>以及团队技术规范的制定。</p>
+        <p>热衷于开源社区，是多个前端工具库的维护者。工作之余喜欢研究 Web 图形学、WebAssembly 和新兴的浏览器 API。</p>
+        <p>除了写代码，我还是一名摄影爱好者和半职业咖啡品鉴师 —— 相信好的产品品味来自于对生活的认真观察。</p>
+        <div class="skill-tags">
+          <span class="skill-tag reveal reveal-scale stagger-1">React</span>
+          <span class="skill-tag reveal reveal-scale stagger-2">Vue.js</span>
+          <span class="skill-tag reveal reveal-scale stagger-3">TypeScript</span>
+          <span class="skill-tag reveal reveal-scale stagger-4">Next.js</span>
+          <span class="skill-tag reveal reveal-scale stagger-5">Node.js</span>
+          <span class="skill-tag reveal reveal-scale stagger-6">Webpack/Vite</span>
+          <span class="skill-tag reveal reveal-scale stagger-7">CSS-in-JS</span>
+          <span class="skill-tag reveal reveal-scale stagger-8">GraphQL</span>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-item reveal reveal-right stagger-1">
+          <div class="stat-num" data-target="7">0</div>
+          <div class="stat-label">年工作经验</div>
+        </div>
+        <div class="stat-item reveal reveal-right stagger-2">
+          <div class="stat-num" data-target="30">0</div>
+          <div class="stat-label">完成项目</div>
+        </div>
+        <div class="stat-item reveal reveal-right stagger-3">
+          <div class="stat-num" data-target="2400">0</div>
+          <div class="stat-label">GitHub Stars</div>
+        </div>
+        <div class="stat-item reveal reveal-right stagger-4">
+          <div class="stat-num" data-target="15">0</div>
+          <div class="stat-label">开源贡献</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 工作经历 -->
+  <section class="section" id="experience">
+    <h2 class="section-title reveal reveal-left"><span>02.</span> 工作经历</h2>
+    <div class="card reveal reveal-scale">
+      <div class="timeline">
+        <div class="timeline-item reveal reveal-up stagger-1">
+          <div class="timeline-year">2024 — 至今</div>
+          <div class="timeline-title">前端架构师 @ XX科技有限公司</div>
+          <div class="timeline-desc">主导前端技术架构升级，推动微前端落地，建立组件库与设计规范体系。</div>
+        </div>
+        <div class="timeline-item reveal reveal-up stagger-2">
+          <div class="timeline-year">2022 — 2024</div>
+          <div class="timeline-title">高级前端工程师 @ YY网络</div>
+          <div class="timeline-desc">负责核心业务线前端开发，主导性能优化项目，首屏加载时间降低 60%。</div>
+        </div>
+        <div class="timeline-item reveal reveal-up stagger-3">
+          <div class="timeline-year">2020 — 2022</div>
+          <div class="timeline-title">前端工程师 @ ZZ互联</div>
+          <div class="timeline-desc">参与电商平台前端开发，负责用户端与商家后台核心模块。</div>
+        </div>
+        <div class="timeline-item reveal reveal-up stagger-4">
+          <div class="timeline-year">2019 — 2020</div>
+          <div class="timeline-title">初级前端工程师 @ AA创投</div>
+          <div class="timeline-desc">前端生涯起点，负责公司官网与内部管理系统的开发维护。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 联系方式 -->
+  <section class="section" id="contact">
+    <h2 class="section-title reveal reveal-left"><span>03.</span> 联系方式</h2>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <a class="contact-item reveal reveal-left stagger-1" href="mailto:duzheng0223@gmail.com">
+          <div class="contact-icon">&#9993;</div>
+          <div>
+            <div class="contact-label">邮箱</div>
+            <div class="contact-value">duzheng0223@gmail.com</div>
+          </div>
+        </a>
+        <a class="contact-item reveal reveal-left stagger-2" href="https://github.com" target="_blank">
+          <div class="contact-icon">&#9900;</div>
+          <div>
+            <div class="contact-label">GitHub</div>
+            <div class="contact-value">github.com/duzheng</div>
+          </div>
+        </a>
+        <div class="contact-item reveal reveal-left stagger-3">
+          <div class="contact-icon">&#9742;</div>
+          <div>
+            <div class="contact-label">微信</div>
+            <div class="contact-value">Du15635304018</div>
+          </div>
+        </div>
+        <a class="contact-item reveal reveal-left stagger-4" href="https://juejin.cn" target="_blank">
+          <div class="contact-icon">&#9998;</div>
+          <div>
+            <div class="contact-label">掘金 / 博客</div>
+            <div class="contact-value">juejin.cn/user/duzheng</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="qr-card reveal reveal-right stagger-3">
+        <img
+          src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https://github.com/duzheng&bgcolor=ffffff&color=0a0e14"
+          alt="微信二维码"
+          loading="lazy"
+        />
+        <div class="qr-label">扫码添加微信</div>
+        <div class="qr-hint">期待与你交流技术</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="reveal reveal-up">
+    <p>Designed & Built by <span class="accent">杜徵</span> &copy; 2026</p>
+  </footer>
+
+</div>
+
+<script>
+/* ══════════════════════════════════════
+   背景视差滚动
+   ══════════════════════════════════════ */
+(function parallax() {
+  const grid = document.getElementById('bgGrid');
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        grid.style.transform = `translateY(${y * 0.15}px)`;
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
+})();
+
+/* ══════════════════════════════════════
+   Intersection Observer - 滚动揭示
+   ══════════════════════════════════════ */
+(function scrollReveal() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold: 0.12,
+    rootMargin: '0px 0px -40px 0px'
+  });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+})();
+
+/* ══════════════════════════════════════
+   数字滚动计数动画
+   ══════════════════════════════════════ */
+(function countUp() {
+  const countObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      const target = parseInt(el.dataset.target, 10);
+      const suffix = el.textContent.replace(/[0-9]/g, '');
+      const duration = 1400;
+      const start = performance.now();
+
+      function step(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        // easeOutExpo
+        const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+        const current = Math.floor(eased * target);
+        el.textContent = target >= 1000
+          ? (current / 1000).toFixed(1) + 'k' + suffix
+          : current + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+        else el.textContent = target >= 1000
+          ? (target / 1000).toFixed(1) + 'k' + suffix
+          : target + suffix;
+      }
+      requestAnimationFrame(step);
+      countObserver.unobserve(el);
+    });
+  }, { threshold: 0.6 });
+
+  document.querySelectorAll('[data-target]').forEach(el => countObserver.observe(el));
+})();
+
+/* ══════════════════════════════════════
+   粒子系统
+   ══════════════════════════════════════ */
+(function particles() {
+  const container = document.getElementById('particles');
+  const count = 35;
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.classList.add('particle');
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (8 + Math.random() * 18) + 's';
+    p.style.animationDelay = Math.random() * 15 + 's';
+    p.style.width = p.style.height = (1 + Math.random() * 2.5) + 'px';
+    frag.appendChild(p);
+  }
+  container.appendChild(frag);
+})();
+</script>
+
+</body>
+</html>
